@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>A Little Game For You</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap');
+
+:root {
+  --color-background-primary: #FFFBF5;
+  --color-background-secondary: #FFF5E6;
+  --color-background-tertiary: #FFE8CC;
+  --color-background-success: #E6F9F1;
+  --color-background-danger: #FFF0F0;
+  --color-text-primary: #2D2A26;
+  --color-text-secondary: #8C8279;
+  --color-text-success: #1D9E75;
+  --color-text-danger: #E24B4A;
+  --color-border-secondary: #E8DDD0;
+  --color-border-tertiary: #F0E6D8;
+  --color-border-success: #1D9E75;
+  --color-border-danger: #E24B4A;
+  --border-radius-md: 10px;
+  --border-radius-lg: 16px;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--color-background-primary);}
+#app{font-family:'DM Sans',sans-serif;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem;gap:1.25rem;min-height:100vh;}
+.screen{display:none;flex-direction:column;align-items:center;gap:1rem;width:100%;max-width:520px;}
+.screen.active{display:flex;}
+.title{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--color-text-primary);text-align:center;line-height:1.2;}
+.sub{font-size:14px;color:var(--color-text-secondary);text-align:center;line-height:1.7;max-width:380px;}
+.badge{font-size:11px;font-weight:500;letter-spacing:2px;text-transform:uppercase;padding:4px 14px;border-radius:99px;border:0.5px solid var(--color-border-secondary);color:var(--color-text-secondary);}
+.pbtn{background:var(--color-text-primary);color:var(--color-background-primary);border:none;border-radius:var(--border-radius-md);padding:11px 28px;font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:opacity .15s,transform .1s;}
+.pbtn:hover{opacity:.82;}
+.pbtn:active{transform:scale(.97);}
+.pbtn:disabled{opacity:.3;cursor:not-allowed;}
+.gbtn{background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 18px;font-size:13px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;transition:background .15s;}
+.gbtn:hover{background:var(--color-background-secondary);}
+.gbtn:disabled{opacity:.3;cursor:not-allowed;}
+.dots{display:flex;gap:6px;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--color-border-tertiary);transition:background .3s;}
+.dot.done{background:var(--color-text-primary);}
+.dot.now{background:var(--color-text-secondary);}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;}
+.chip{padding:5px 14px;border-radius:99px;border:0.5px solid var(--color-border-secondary);font-size:12px;font-weight:500;color:var(--color-text-secondary);transition:all .3s;}
+.chip.found{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary);opacity:.45;text-decoration:line-through;}
+.wsgrid{display:grid;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden;background:var(--color-background-primary);user-select:none;touch-action:none;}
+.cell{width:36px;height:36px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--color-text-primary);cursor:pointer;border:0.5px solid var(--color-border-tertiary);transition:background .1s;}
+.cell.sel{background:var(--color-background-secondary);}
+.cell.hit{background:var(--color-text-primary);color:var(--color-background-primary);}
+.cell.hint-flash{background:var(--color-background-secondary);}
+.fb{font-size:13px;min-height:18px;text-align:center;color:var(--color-text-secondary);}
+.fb.ok{color:#1D9E75;}
+.fb.no{color:#E24B4A;}
+.hint-row{display:flex;align-items:center;gap:10px;width:100%;justify-content:center;}
+.hint-dots{display:flex;gap:5px;}
+.hdot{width:7px;height:7px;border-radius:50%;background:var(--color-border-secondary);}
+.hdot.used{background:var(--color-border-tertiary);opacity:.3;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem 1.5rem;width:100%;}
+.mcq-q{font-size:13px;line-height:1.8;color:var(--color-text-primary);margin-bottom:1rem;}
+.mcq-opts{display:flex;flex-direction:column;gap:8px;}
+.mopt{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 14px;font-size:13px;color:var(--color-text-primary);cursor:pointer;text-align:left;transition:background .15s,border-color .15s;}
+.mopt:hover{background:var(--color-background-tertiary);border-color:var(--color-border-secondary);}
+.mopt.correct{background:var(--color-background-success);border-color:var(--color-border-success);color:var(--color-text-success);}
+.mopt.wrong{background:var(--color-background-danger);border-color:var(--color-border-danger);color:var(--color-text-danger);}
+.mopt:disabled{cursor:not-allowed;}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
+.topt{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 10px;font-size:13px;font-weight:500;color:var(--color-text-primary);cursor:pointer;text-align:center;transition:background .15s,border-color .15s,transform .1s;}
+.topt:hover{background:var(--color-background-tertiary);border-color:var(--color-border-secondary);}
+.topt:active{transform:scale(.97);}
+.topt.sel{border:1.5px solid var(--color-text-primary);}
+.sumrow{display:flex;gap:10px;width:100%;}
+.sitem{flex:1;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:1rem;text-align:center;}
+.slabel{font-size:11px;color:var(--color-text-secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.sval{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--color-text-primary);line-height:1.4;}
+@keyframes pop{from{transform:scale(.88);opacity:0}to{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s cubic-bezier(.34,1.56,.64,1) both;}
+@keyframes flash{0%,100%{background:var(--color-background-primary)}50%{background:var(--color-text-secondary)}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div id="s-intro" class="screen active">
+  <div class="title">A little game<br>just for you</div>
+  <div class="sub">Three rounds. Find the words, answer the question, then you decide when and where we meet.</div>
+  <button class="pbtn" onclick="initWS()">Start &rarr;</button>
+</div>
+
+<div id="s-ws" class="screen">
+  <div class="dots"><div class="dot now"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="badge">Level 1 &mdash; find all three words</div>
+  <div class="chips" id="chips"></div>
+  <div class="wsgrid" id="wsgrid"></div>
+  <div class="hint-row">
+    <div class="hint-dots" id="hint-dots"></div>
+    <button class="gbtn" id="hint-btn" onclick="useHint()">Hint</button>
+  </div>
+  <div class="fb" id="ws-fb">Drag to select letters</div>
+</div>
+
+<div id="s-mcq" class="screen">
+  <div class="dots"><div class="dot done"></div><div class="dot now"></div><div class="dot"></div></div>
+  <div class="badge">Level 2 &mdash; answer the question</div>
+  <div class="card">
+    <div class="mcq-q">A 64-year-old man comes to the emergency department with increasing shortness of breath and right-sided chest discomfort for 3 days. He has heart failure with reduced ejection fraction. Exam shows decreased breath sounds and dullness to percussion over the right lower lung field from the 5th rib downward. Chest x-ray confirms a large right pleural effusion. He is seated upright and leaning forward over a bedside table. After skin prep and local anesthesia &mdash; at which level should the needle be inserted?</div>
+    <div class="mcq-opts" id="mcq-opts"></div>
+    <div class="fb" id="mcq-fb" style="margin-top:10px;"></div>
+  </div>
+</div>
+
+<div id="s-time" class="screen">
+  <div class="dots"><div class="dot done"></div><div class="dot done"></div><div class="dot now"></div></div>
+  <div class="badge">Level 2 unlocked</div>
+  <div class="card pop" style="text-align:center;">
+    <div style="font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:6px;">What time works for you?</div>
+    <div class="sub" style="margin-top:4px;">Pick a time and I'll be there.</div>
+  </div>
+  <div class="tgrid" id="tgrid"></div>
+  <button class="pbtn" id="time-btn" onclick="confirmTime()" disabled>Next &rarr;</button>
+</div>
+
+<div id="s-place" class="screen">
+  <div class="dots"><div class="dot done"></div><div class="dot done"></div><div class="dot done"></div></div>
+  <div class="badge">Last step</div>
+  <div class="card pop" style="text-align:center;">
+    <div style="font-size:11px;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:6px;">Where do you want to meet?</div>
+    <div class="sub" style="margin-top:4px;">Type any place that works for you.</div>
+    <input type="text" id="place-in" placeholder="e.g. the café near the library" style="margin-top:14px;width:100%;padding:10px 14px;font-size:14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);outline:none;font-family:'DM Sans',sans-serif;" />
+  </div>
+  <button class="pbtn" id="place-btn" onclick="confirmPlace()" disabled>See the plan &rarr;</button>
+</div>
+
+<div id="s-win" class="screen">
+  <div class="title pop">All set.</div>
+  <div class="sub">Here is what you decided.</div>
+  <div class="sumrow pop">
+    <div class="sitem"><div class="slabel">Time</div><div class="sval" id="f-time">&mdash;</div></div>
+    <div class="sitem"><div class="slabel">Place</div><div class="sval" id="f-place">&mdash;</div></div>
+  </div>
+  <div class="sub">See you there.</div>
+  <button class="pbtn" onclick="location.reload()" style="margin-top:.5rem;">Play again</button>
+</div>
+
+</div>
+
+<script>
+const WORDS = ["BRAVE","CALM","SIGN"];
+const TIMES = ["10:00 AM","11:00 AM","12:00 PM","1:00 PM","2:00 PM","3:00 PM","4:00 PM","5:00 PM"];
+const MCQ_OPTS = [
+  {l:"A",t:"Above the 5th rib"},
+  {l:"B",t:"Above the 7th rib"},
+  {l:"C",t:"Above the 9th rib"},
+  {l:"D",t:"Below the 7th rib"},
+  {l:"E",t:"Below the 9th rib"}
+];
+const CORRECT = "C";
+const GS = 9;
+const MAX_HINTS = 3;
+
+let grid=[], wordMap={}, found=new Set();
+let selActive=false, selStart=null, selCells=[];
+let chosenTime="";
+let hintsLeft=MAX_HINTS, hintUsedOnWord={};
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function initWS(){
+  found.clear(); grid=[]; wordMap={}; hintsLeft=MAX_HINTS; hintUsedOnWord={};
+  buildGrid();
+  renderChips();
+  renderGrid();
+  renderHintDots();
+  document.getElementById('ws-fb').textContent='Drag to select letters';
+  document.getElementById('ws-fb').className='fb';
+  document.getElementById('hint-btn').disabled=false;
+  show('s-ws');
+}
+
+function buildGrid(){
+  const L='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  grid=Array.from({length:GS},()=>Array(GS).fill(''));
+  const dirs=[[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,-1],[1,-1],[-1,1]];
+  WORDS.forEach(word=>{
+    let placed=false;
+    for(let a=0;a<500&&!placed;a++){
+      const [dr,dc]=dirs[Math.floor(Math.random()*dirs.length)];
+      const minR=dr<0?word.length-1:0, maxR=dr>0?GS-word.length:dr<0?GS-1:GS-1;
+      const minC=dc<0?word.length-1:0, maxC=dc>0?GS-word.length:dc<0?GS-1:GS-1;
+      if(maxR<minR||maxC<minC)continue;
+      const r=minR+Math.floor(Math.random()*(maxR-minR+1));
+      const c=minC+Math.floor(Math.random()*(maxC-minC+1));
+      let ok=true; const cells=[];
+      for(let i=0;i<word.length;i++){
+        const nr=r+dr*i,nc=c+dc*i;
+        if(nr<0||nr>=GS||nc<0||nc>=GS){ok=false;break;}
+        if(grid[nr][nc]&&grid[nr][nc]!==word[i]){ok=false;break;}
+        cells.push([nr,nc]);
+      }
+      if(ok){cells.forEach(([nr,nc],i)=>grid[nr][nc]=word[i]);wordMap[word]=cells;placed=true;}
+    }
+  });
+  for(let r=0;r<GS;r++)for(let c=0;c<GS;c++)if(!grid[r][c])grid[r][c]=L[Math.floor(Math.random()*26)];
+}
+
+function renderChips(){
+  const con=document.getElementById('chips');con.innerHTML='';
+  WORDS.forEach(w=>{const d=document.createElement('div');d.className='chip';d.id='chip-'+w;d.textContent=w;con.appendChild(d);});
+}
+
+function renderHintDots(){
+  const con=document.getElementById('hint-dots');con.innerHTML='';
+  for(let i=0;i<MAX_HINTS;i++){const d=document.createElement('div');d.className='hdot'+(i>=hintsLeft?' used':'');con.appendChild(d);}
+  document.getElementById('hint-btn').disabled=hintsLeft===0;
+}
+
+function useHint(){
+  if(hintsLeft===0)return;
+  const remaining=WORDS.filter(w=>!found.has(w));
+  if(remaining.length===0)return;
+  const word=remaining[Math.floor(Math.random()*remaining.length)];
+  const cells=wordMap[word];
+  if(!cells)return;
+  hintsLeft--;
+  renderHintDots();
+  const fb=document.getElementById('ws-fb');
+  fb.textContent='Hint: look for "'+word[0]+'" — the first letter is highlighted';
+  fb.className='fb';
+  const firstCell=cells[0];
+  const el=getCell(firstCell[0],firstCell[1]);
+  if(el){
+    el.style.background='var(--color-background-secondary)';
+    el.style.transition='background .1s';
+    let flashes=0;
+    const interval=setInterval(()=>{
+      el.style.background=flashes%2===0?'var(--color-text-secondary)':'var(--color-background-secondary)';
+      el.style.color=flashes%2===0?'var(--color-background-primary)':'var(--color-text-primary)';
+      flashes++;
+      if(flashes>=6){
+        clearInterval(interval);
+        if(!el.classList.contains('hit')){
+          el.style.background='';
+          el.style.color='';
+        }
+      }
+    },250);
+  }
+}
+
+function renderGrid(){
+  const con=document.getElementById('wsgrid');
+  con.style.gridTemplateColumns=`repeat(${GS},36px)`;
+  con.innerHTML='';
+  for(let r=0;r<GS;r++){
+    for(let c=0;c<GS;c++){
+      const el=document.createElement('div');
+      el.className='cell';el.textContent=grid[r][c];
+      el.dataset.r=r;el.dataset.c=c;
+      el.addEventListener('mousedown',onDown);
+      el.addEventListener('mouseenter',onEnter);
+      con.appendChild(el);
+    }
+  }
+  document.addEventListener('mouseup',onUp);
+  con.addEventListener('touchstart',onTouchStart,{passive:true});
+  con.addEventListener('touchmove',onTouchMove,{passive:true});
+  document.addEventListener('touchend',onUp);
+}
+
+function getCell(r,c){return document.querySelector(`#wsgrid .cell[data-r="${r}"][data-c="${c}"]`);}
+
+function onDown(e){selActive=true;selStart=[+e.currentTarget.dataset.r,+e.currentTarget.dataset.c];selCells=[selStart];hilite();}
+function onEnter(e){if(!selActive)return;updateSel(+e.currentTarget.dataset.r,+e.currentTarget.dataset.c);}
+function onTouchStart(e){const t=e.touches[0],el=document.elementFromPoint(t.clientX,t.clientY);if(el&&el.classList.contains('cell')){selActive=true;selStart=[+el.dataset.r,+el.dataset.c];selCells=[selStart];hilite();}}
+function onTouchMove(e){if(!selActive)return;const t=e.touches[0],el=document.elementFromPoint(t.clientX,t.clientY);if(el&&el.classList.contains('cell'))updateSel(+el.dataset.r,+el.dataset.c);}
+function onUp(){if(!selActive)return;selActive=false;checkSel();}
+
+function updateSel(r,c){
+  const[sr,sc]=selStart,dr=r-sr,dc=c-sc;
+  let stepR=dr===0?0:dr>0?1:-1;
+  let stepC=dc===0?0:dc>0?1:-1;
+  if(Math.abs(dr)>0&&Math.abs(dc)>0&&Math.abs(dr)!==Math.abs(dc)){if(Math.abs(dr)>Math.abs(dc))stepC=0;else stepR=0;}
+  const len=Math.max(Math.abs(dr),Math.abs(dc))+1;
+  const cells=[];for(let i=0;i<len;i++)cells.push([sr+stepR*i,sc+stepC*i]);
+  selCells=cells;hilite();
+}
+
+function hilite(){
+  document.querySelectorAll('#wsgrid .cell.sel').forEach(el=>el.classList.remove('sel'));
+  selCells.forEach(([r,c])=>{const el=getCell(r,c);if(el&&!el.classList.contains('hit'))el.classList.add('sel');});
+}
+
+function checkSel(){
+  document.querySelectorAll('#wsgrid .cell.sel').forEach(el=>el.classList.remove('sel'));
+  const selected=selCells.map(([r,c])=>grid[r][c]).join('');
+  const rev=selected.split('').reverse().join('');
+  const fb=document.getElementById('ws-fb');
+  let matched=null;
+  WORDS.forEach(w=>{
+    if(!found.has(w)&&(selected===w||rev===w)){
+      const wc=wordMap[w];
+      const sSet=new Set(selCells.map(([r,c])=>r+','+c));
+      const wSet=new Set(wc.map(([r,c])=>r+','+c));
+      if([...wSet].every(k=>sSet.has(k))&&[...sSet].every(k=>wSet.has(k)))matched=w;
+    }
+  });
+  if(matched){
+    selCells.forEach(([r,c])=>{const el=getCell(r,c);if(el){el.classList.add('hit');el.style.background='';el.style.color='';}});
+    found.add(matched);
+    document.getElementById('chip-'+matched).classList.add('found');
+    fb.textContent=matched+' — found!';fb.className='fb ok';
+    if(found.size===WORDS.length)setTimeout(()=>initMCQ(),700);
+  } else {
+    fb.textContent='Keep looking.';fb.className='fb';
+  }
+}
+
+function initMCQ(){
+  const con=document.getElementById('mcq-opts');con.innerHTML='';
+  document.getElementById('mcq-fb').textContent='';
+  MCQ_OPTS.forEach(o=>{
+    const b=document.createElement('button');b.className='mopt';
+    b.textContent=o.l+'. '+o.t;
+    b.onclick=()=>answerMCQ(o.l,b,con);
+    con.appendChild(b);
+  });
+  show('s-mcq');
+}
+
+function answerMCQ(chosen,btn,con){
+  const fb=document.getElementById('mcq-fb');
+  const btns=con.querySelectorAll('.mopt');
+  if(chosen===CORRECT){
+    btns.forEach(b=>b.disabled=true);btn.classList.add('correct');
+    fb.textContent='Correct.';fb.className='fb ok';
+    setTimeout(()=>initTime(),800);
+  } else {
+    btn.classList.add('wrong');
+    setTimeout(()=>btn.classList.remove('wrong'),600);
+    fb.textContent='Not quite — try again.';fb.className='fb no';
+  }
+}
+
+function initTime(){
+  const con=document.getElementById('tgrid');con.innerHTML='';
+  chosenTime='';document.getElementById('time-btn').disabled=true;
+  TIMES.forEach(t=>{
+    const b=document.createElement('button');b.className='topt';b.textContent=t;
+    b.onclick=()=>{document.querySelectorAll('.topt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');chosenTime=t;document.getElementById('time-btn').disabled=false;};
+    con.appendChild(b);
+  });
+  show('s-time');
+}
+
+function confirmTime(){
+  if(!chosenTime)return;
+  const inp=document.getElementById('place-in');inp.value='';
+  document.getElementById('place-btn').disabled=true;
+  inp.oninput=()=>{document.getElementById('place-btn').disabled=inp.value.trim().length===0;};
+  show('s-place');
+}
+
+function confirmPlace(){
+  const v=document.getElementById('place-in').value.trim();if(!v)return;
+  document.getElementById('f-time').textContent=chosenTime;
+  document.getElementById('f-place').textContent=v;
+  show('s-win');
+}
+</script>
+</body>
+</html>
